@@ -1,0 +1,32 @@
+# BlochSolver Configuration File
+# Project: EM-derived Numerical MRI Phantom for MWF Evaluation
+
+# --- 1. Geometry and Resolution ---
+set dim 256 256 256
+set actual-dim 256 256 256
+
+# Subvoxel dimension: Set as (z y x) order
+# Corresponds to the 32 x 1 x 1 (x y z) description in the manuscript (Section 2.1).
+# This configuration enables multi-component decay modeling within a single voxel.
+set subvoxel-dim 1 1 32
+
+# --- 2. Tissue Properties (Table 1) ---
+# S3: Intra-/Extracellular Water (IE) - T1=2800ms, T2=130ms, PD=30%
+# S7: Myelin (My)                     - T1=350ms,  T2=10ms,  PD=29%
+# S9: Axons (Ax)                      - T1=850ms,  T2=40ms,  PD=41%
+
+set pd ":/RelaxationPhantom:PD,S3=3000,S7=2900,S9=4100" factor=1.0 offset=0.0 order=zyx 
+set t1 ":/RelaxationPhantom:T1,S3=2800,S7=350,S9=850"   factor=1.0 offset=0.0 order=zyx 
+set t2 ":/RelaxationPhantom:T2,S3=130,S7=10,S9=40"     factor=1.0 offset=0.0 order=zyx 
+
+# --- 3. Field Inhomogeneity ---
+set b0 "./b0map/b0map_x.flt" factor=1.0 offset=0.0 order=zyx
+
+# --- 4. Pulse Sequence ---
+set sequence "./test_sequence/2D_multiple_GRE/2D_multiple_GRE_osr.seq.py"
+
+# --- 5. Execution and Output ---
+start
+var PREFIX "./result/${DATE}/${SEQUENCE_NAME}-${SERIAL_ID}"
+save complex "${PREFIX}-complex.flt"
+quit
